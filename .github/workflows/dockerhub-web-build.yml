@@ -1,9 +1,6 @@
 name: Build and publish Jellyfin Web image
 
 on:
-  push:
-    branches:
-      - codex/android-hevc-hdr10-config
   workflow_dispatch:
 
 concurrency:
@@ -26,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: invoker-kael/jellyfin-web-android-hevc-hdr10
-          ref: fde771e11a50d2dfdb47c1601802ce0352df2a83
+          ref: 91e6b2c379145cd33dbc171e3f621dbf4b7efbf0
           path: web-source
 
       - name: Set up Node.js
