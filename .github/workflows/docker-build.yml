@@ -96,7 +96,7 @@ jobs:
           source_sha="$(git -C source rev-parse HEAD)"
           web_sha="$(git -C web-source rev-parse HEAD)"
           if [[ -z "${IMAGE_TAG}" ]]; then
-            IMAGE_TAG="12.4.0-android-hdr-${source_sha:0:7}-${web_sha:0:7}"
+            IMAGE_TAG="12.4.0-android-hdr-$(date -u +%Y%m%d)-${source_sha:0:7}-${web_sha:0:7}"
           fi
           image="invokerkael/jellyfin-android-hevc-hdr10:${IMAGE_TAG}"
           docker build --pull --platform linux/amd64 --file source/deploy/Dockerfile.server --build-arg "JELLYFIN_SERVER_COMMIT_SHA=${source_sha}" --build-arg "JELLYFIN_WEB_COMMIT_SHA=${web_sha}" --tag "${image}" source
