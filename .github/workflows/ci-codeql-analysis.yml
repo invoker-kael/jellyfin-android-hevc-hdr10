@@ -2,9 +2,9 @@ name: "CodeQL"
 
 on:
   push:
-    branches: [ master, codex/jellyfin-12.4-clean-base ]
+    branches: [ master ]
   pull_request:
-    branches: [ master, codex/jellyfin-12.4-clean-base ]
+    branches: [ master ]
   schedule:
     - cron: '24 2 * * 4'
 
