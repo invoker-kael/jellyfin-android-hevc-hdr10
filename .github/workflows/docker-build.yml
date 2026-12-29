@@ -1,22 +1,27 @@
 name: Build Jellyfin server Docker image
 
 on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
     inputs:
       source_ref:
         description: Git branch or commit to build
-        required: true
-        default: codex/jellyfin-12.4-clean-base
+        required: false
+        default: master
         type: string
       web_ref:
         description: Git branch or commit for the pinned Jellyfin Web source
-        required: true
-        default: fde771e11a50d2dfdb47c1601802ce0352df2a83
+        required: false
+        default: 91e6b2c379145cd33dbc171e3f621dbf4b7efbf0
         type: string
       image_tag:
-        description: Docker Hub tag for the candidate image
-        required: true
-        default: 12.4.0-android-hdr-109c1fc
+        description: Docker Hub tag for the candidate image (empty = auto)
+        required: false
+        default: ''
         type: string
 
 permissions:
@@ -30,14 +35,14 @@ jobs:
       - name: Check out requested source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.source_ref }}
+          ref: ${{ inputs.source_ref || github.sha }}
           path: source
 
       - name: Check out requested Jellyfin Web source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: invoker-kael/jellyfin-web-android-hevc-hdr10
-          ref: ${{ inputs.web_ref }}
+          ref: ${{ inputs.web_ref || '91e6b2c379145cd33dbc171e3f621dbf4b7efbf0' }}
           path: web-source
 
       - name: Set up .NET
@@ -90,6 +95,9 @@ jobs:
           set -euo pipefail
           source_sha="$(git -C source rev-parse HEAD)"
           web_sha="$(git -C web-source rev-parse HEAD)"
+          if [[ -z "${IMAGE_TAG}" ]]; then
+            IMAGE_TAG="12.4.0-android-hdr-${source_sha:0:7}-${web_sha:0:7}"
+          fi
           image="invokerkael/jellyfin-android-hevc-hdr10:${IMAGE_TAG}"
           docker build --pull --platform linux/amd64 --file source/deploy/Dockerfile.server --build-arg "JELLYFIN_SERVER_COMMIT_SHA=${source_sha}" --build-arg "JELLYFIN_WEB_COMMIT_SHA=${web_sha}" --tag "${image}" source
           set +e
